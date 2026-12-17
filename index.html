@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>欢乐大众麻将 · 全局实战与复盘</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <dialog id="lobby" closedby="none" aria-labelledby="game-name">
+    <form id="setup">
+      <header class="brand">
+        <div class="fan" aria-hidden="true"></div>
+        <h1 id="game-name">大众麻将</h1>
+        <p>四人对局　·　144 张含花牌</p>
+      </header>
+      <fieldset>
+        <legend>对手强度</legend>
+        <label><input type="radio" name="level" value="easy"><i></i><span><b>入门</b><small>出牌多变，适合熟悉规则</small></span></label>
+        <label><input type="radio" name="level" value="normal" checked><i></i><span><b>标准</b><small>优先听牌，争取更多进张</small></span></label>
+        <label><input type="radio" name="level" value="hard"><i></i><span><b>困难</b><small>推演听牌选择，兼顾攻守</small></span></label>
+        <button type="submit" id="start">开始对局</button>
+        <button type="button" id="browse-history">历史复盘</button>
+        <button type="button" id="resume" class="hidden">返回牌桌</button>
+      </fieldset>
+    </form>
+    <section id="archive" class="hidden" aria-labelledby="archive-title">
+      <header><button type="button" id="archive-back">‹ 主菜单</button><h2 id="archive-title">历史复盘</h2></header>
+      <p id="archive-info"></p>
+      <div id="archive-list"></div>
+    </section>
+  </dialog>
+  <div class="game-viewport">
+    <!-- Table -->
+    <main class="table-stage" aria-label="欢乐大众麻将牌桌">
+      <!-- Top-Left HUD -->
+      <div class="hud-top-left">
+        <button type="button" id="btn-new-hand" class="hud-circle-btn" title="开始菜单" aria-label="开始菜单">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L12 3L21 11M5 10V21H10V14H14V21H19V10"/></svg>
+        </button>
+
+        <div class="hud-status-pill">
+          <span class="mini-green-tile" aria-hidden="true"></span>
+          <strong id="hud-wall-count">144</strong>
+          <span class="hud-divider">|</span>
+          <span id="hud-round-text">东局 · 第1局</span>
+        </div>
+
+        <div class="hud-info-card">
+          <div>大众场 · <span id="difficulty">标准</span></div>
+          <div class="hud-bird-row">
+            <span>扎鸟：</span>
+            <select id="bird-select" aria-label="扎鸟张数">
+              <option value="2">2张</option>
+              <option value="4">4张</option>
+              <option value="0" selected>关闭</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right HUD Circular Glass Buttons -->
+      <div class="hud-top-right">
+        <button type="button" id="btn-mode-review" class="hud-circle-btn has-label" title="全局复盘" disabled>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="hud-btn-label">复盘</span>
+        </button>
+
+        <button type="button" id="btn-toggle-drawer" class="hud-circle-btn has-label" title="战绩与复盘面板">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+          <span class="hud-btn-label">面板</span>
+        </button>
+
+        <button type="button" id="btn-open-rules" class="hud-circle-btn has-label" title="规则与复盘指南">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="hud-btn-label">规则</span>
+        </button>
+      </div>
+
+      <!-- Review Mode Top Floating Strip -->
+      <div id="review-banner" class="review-floating-bar hidden">
+        <span class="badge-review">复盘回放</span>
+        <span id="review-step-label">第 1 巡</span>
+        <label class="toggle-god">
+          <input type="checkbox" id="toggle-god-view" checked>
+          <span>上帝视角</span>
+        </label>
+        <button type="button" id="btn-exit-review" class="btn-exit-rev">退出复盘</button>
+      </div>
+
+      <!-- Felt table -->
+      <div class="hm-table">
+        <div id="walls" aria-hidden="true"></div>
+        <!-- Decorative inner engraved frame & watermark -->
+        <div class="table-engraving" aria-hidden="true">
+          <div class="engraving-circle"></div>
+          <div class="engraving-plaque">欢乐大众麻将</div>
+          <div class="engraving-sub" id="felt-sub-text">大众场 · 144张含花牌 · 不扎鸟</div>
+        </div>
+
+        <!-- TOP SEAT: 对家 (Player 2) -->
+        <div class="seat-top-area" id="seat-2">
+          <div class="top-hand-and-melds">
+            <div class="melds-row" id="melds-2"></div>
+            <div class="hand-tiles opponent-hand-top" id="hand-2"></div>
+          </div>
+          <div class="avatar-card avatar-top">
+            <div class="avatar-frame">
+              <div class="avatar-art art-p2">🐱</div>
+              <span class="dealer-tag hidden" id="dealer-2">庄</span>
+              <span class="wind-tag" id="wind-2">西</span>
+            </div>
+            <div class="avatar-coin-bar"><span class="coin-dot"></span><span id="score-2">1000</span></div>
+            <div class="avatar-flower-pill" id="flowers-2"></div>
+          </div>
+        </div>
+
+        <!-- MIDDLE SECTION: Left Seat + Center Rivers & Compass + Right Seat -->
+        <div class="table-mid-area">
+          <!-- LEFT SEAT: 上家 (Player 3) -->
+          <div class="seat-side seat-left-area" id="seat-3">
+            <div class="avatar-card">
+              <div class="avatar-frame">
+                <div class="avatar-art art-p3">🐼</div>
+                <span class="dealer-tag hidden" id="dealer-3">庄</span>
+                <span class="wind-tag" id="wind-3">北</span>
+              </div>
+              <div class="avatar-coin-bar"><span class="coin-dot"></span><span id="score-3">1000</span></div>
+              <div class="avatar-flower-pill" id="flowers-3"></div>
+            </div>
+            <div class="side-tiles-col">
+              <div class="hand-tiles opponent-hand-side" id="hand-3"></div>
+              <div class="melds-row side-melds" id="melds-3"></div>
+            </div>
+          </div>
+
+          <!-- CENTER ARENA: 4 Discard Rivers + Iconic Round Compass -->
+          <div class="center-arena">
+            <div class="river river-top" id="river-2" aria-label="对家牌河"></div>
+
+            <div class="arena-center-row">
+              <div class="river river-left" id="river-3" aria-label="上家牌河"></div>
+
+              <!-- Turn indicator -->
+              <div class="compass-disc" id="compass-disc">
+                <div class="compass-ring">
+                  <span class="c-dir dir-top" id="cdir-2">西</span>
+                  <span class="c-dir dir-right" id="cdir-1">南</span>
+                  <span class="c-dir dir-bottom" id="cdir-0">东</span>
+                  <span class="c-dir dir-left" id="cdir-3">北</span>
+                  <div class="compass-core">
+                    <div class="compass-led" id="hub-turn-num">01</div>
+                    <div class="compass-sub" id="hub-status">第1巡</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="river river-right" id="river-1" aria-label="下家牌河"></div>
+            </div>
+
+            <div class="river river-bottom" id="river-0" aria-label="你的牌河"></div>
+          </div>
+
+          <!-- RIGHT SEAT: 下家 (Player 1) -->
+          <div class="seat-side seat-right-area" id="seat-1">
+            <div class="side-tiles-col">
+              <div class="hand-tiles opponent-hand-side" id="hand-1"></div>
+              <div class="melds-row side-melds" id="melds-1"></div>
+            </div>
+            <div class="avatar-card">
+              <div class="avatar-frame">
+                <div class="avatar-art art-p1">🦊</div>
+                <span class="dealer-tag hidden" id="dealer-1">庄</span>
+                <span class="wind-tag" id="wind-1">南</span>
+              </div>
+              <div class="avatar-coin-bar"><span class="coin-dot"></span><span id="score-1">1000</span></div>
+              <div class="avatar-flower-pill" id="flowers-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM SEAT: 你 (Player 0) -->
+        <div class="seat-bottom-area" id="seat-0">
+          <!-- Floating 3D Action Medallions (胡 / 杠 / 碰 / 吃 / 过) -->
+          <div class="action-medallions" id="action-bar" aria-live="polite"></div>
+
+          <div class="bottom-row">
+            <div class="avatar-card avatar-self">
+              <div class="avatar-frame">
+                <div class="avatar-art art-p0">🐯</div>
+                <span class="dealer-tag hidden" id="dealer-0">庄</span>
+                <span class="wind-tag" id="wind-0">东</span>
+              </div>
+              <div class="avatar-coin-bar"><span class="coin-dot"></span><span id="score-0">1000</span></div>
+              <div class="avatar-flower-pill" id="flowers-0"></div>
+            </div>
+
+            <div class="player-hand-wrap">
+              <div class="hand-tiles player-hand" id="hand-0"></div>
+              <div class="melds-row player-melds" id="melds-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Floating Circular Quick Buttons (matching Screenshot 2) -->
+        <div class="hud-bottom-right">
+          <button type="button" class="hud-circle-btn" id="sound" title="静音" aria-label="游戏声音" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/><path class="mute" d="M16 9l6 6m0-6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <button type="button" id="next-hand" class="btn-gold hidden">下一局</button>
+    <aside id="side-drawer" class="side-drawer collapsed" aria-label="复盘与战绩面板">
+      <div class="drawer-header">
+        <div class="drawer-tabs">
+          <button type="button" id="archive-return" class="drawer-tab">‹ 历史列表</button>
+          <button type="button" id="tab-stats" class="drawer-tab active">对局战绩</button>
+          <button type="button" id="tab-review" class="drawer-tab" disabled>本局复盘</button>
+        </div>
+        <button type="button" id="btn-close-drawer" class="btn-icon-close" aria-label="收起面板">✕</button>
+      </div>
+
+      <!-- Play / Stats Tab -->
+      <div id="sidebar-play" class="drawer-body">
+        <section class="ledger">
+          <div class="card-header-row">
+            <h3>战绩簿</h3>
+            <button type="button" id="btn-clear-history" class="btn-link">清空</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item"><span>局数</span><strong id="stat-hands">0</strong></div>
+            <div class="stat-item"><span>均分</span><strong id="stat-avg-score">-</strong></div>
+            <div class="stat-item"><span>关键失误</span><strong id="stat-critical">0</strong></div>
+          </div>
+          <div class="history-row ledger-heading"><span>局次</span><span>结果</span><span>评分</span><span>失误</span><span>输赢</span></div>
+          <div id="history-list" class="history-list"></div>
+        </section>
+        <section class="weakness"><h3>常见失误</h3><div id="weakness-tags"></div></section>
+
+        <div class="glass-card">
+          <h3>牌局实况</h3>
+          <ul id="action-log" class="action-log"></ul>
+        </div>
+      </div>
+
+      <!-- Review Tab -->
+      <div id="sidebar-review" class="drawer-body hidden">
+        <div class="glass-card">
+          <div class="playback">
+            <button type="button" class="btn-small" id="rev-play">▶ 播放</button>
+            <output id="rev-index"></output>
+            <select id="rev-speed" aria-label="播放速度"><option value="0.5">0.5 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option><option value="4">4 倍</option></select>
+          </div>
+          <input type="range" id="rev-seek" min="0" max="1" value="0" aria-label="牌谱进度">
+          <div class="rev-nav">
+            <button type="button" id="btn-rev-prev" class="btn-small">◀ 上一步</button>
+            <button type="button" id="btn-rev-next-crit" class="btn-small btn-warn">下个失误</button>
+            <button type="button" id="btn-rev-next" class="btn-small">下一步 ▶</button>
+          </div>
+          <div id="rev-step-detail" class="rev-step-detail"></div>
+        </div>
+        <div class="ledger review-sheet">
+          <div class="card-header-row"><h3 id="rev-round"></h3><strong id="rev-score"></strong></div>
+          <div id="rev-timing-box"></div>
+          <div class="stats-grid" id="rev-summary-stats"></div>
+        </div>
+
+        <div class="glass-card">
+          <h3>失误回看</h3>
+          <div id="rev-critical-chips" class="critical-chips"></div>
+        </div>
+
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- Settlement Modal -->
+  <dialog id="settlement-dialog" aria-labelledby="settlement-title" closedby="any">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="settlement-title">本局结算</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn-icon-close" aria-label="关闭结算窗口">✕</button>
+        </form>
+      </div>
+      <div id="settlement-body" class="dialog-body"></div>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="review" class="btn-teal">复盘本局</button>
+        <button type="submit" value="next" class="btn-gold" autofocus>下一局</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Rules & Review Guide Modal -->
+  <dialog id="rules-dialog" aria-labelledby="rules-title" closedby="any">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="rules-title">大众麻将规则与复盘指南</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn-icon-close" aria-label="关闭规则窗口">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body rules-content">
+        <h3>1. 四人大众麻将规则</h3>
+        <ul>
+          <li><strong>144 张牌</strong>：万、筒、条（各36张）+ 东南西北 + 中发白 + 春夏秋冬梅兰竹菊（8张花牌）。三门花色可同时留，<strong>无需定缺</strong>。</li>
+          <li><strong>补花与补杠</strong>：摸到花牌自动亮出并从牌尾补一张；杠后从牌尾补一张。</li>
+          <li><strong>行牌</strong>：庄家 14 张先打，闲家 13 张；仅可吃上家，三家均可碰/明杠；优先级 <strong>胡 &gt; 杠/碰 &gt; 吃 &gt; 下家摸牌</strong>。</li>
+          <li><strong>胡牌</strong>：常规 <strong>4副 + 1对</strong>，以及<strong>七对、十三幺</strong>。普通大众场<strong>成牌就能胡（不需凑满8番）</strong>，自摸/点炮皆可。</li>
+          <li><strong>算分与扎鸟</strong>：借用国标番型 + 花牌加番。扎鸟默认关闭，开启后按所选张数扎鸟（1/5/9及东、中为中鸟，中鸟加倍赢分）。</li>
+        </ul>
+        <h3>2. 何时复盘最有效？</h3>
+        <ul>
+          <li><strong>立刻复盘</strong>：出现关键失误（向听倒退、进张大亏、漏多面听、错失听牌、无效鸣牌）或放铳输分时，趁记忆清晰立刻点开复盘，只看标红节点（约30秒）。</li>
+          <li><strong>阶段复盘</strong>：连打 4 局后集中看一次高频弱项标签，针对性改进。</li>
+        </ul>
+      </div>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="ok" class="btn-gold" autofocus>知道了</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="src/tiles.js"></script>
+  <script src="src/tileSvg.js"></script>
+  <script src="src/evaluator.js"></script>
+  <script src="src/scoring.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/review.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/effects.js"></script>
+  <script src="src/ui.js"></script>
+</body>
+</html>
+
+

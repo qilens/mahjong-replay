@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+<defs>
+ <radialGradient id="cloth" cy=".32" r=".71"><stop stop-color="#24bbb1"/><stop offset=".68" stop-color="#11888a"/><stop offset="1" stop-color="#075661"/></radialGradient>
+ <radialGradient id="sea"><stop stop-color="#167e8d"/><stop offset="1" stop-color="#005271"/></radialGradient>
+ <linearGradient id="gold"><stop stop-color="#935118"/><stop offset=".35" stop-color="#ffeda4"/><stop offset=".7" stop-color="#efb946"/><stop offset="1" stop-color="#985822"/></linearGradient>
+ <linearGradient id="fish"><stop stop-color="#ffe4a4"/><stop offset=".45" stop-color="#ff8423"/><stop offset=".8" stop-color="#ffb335"/><stop offset="1" stop-color="#fff3c3"/></linearGradient>
+ <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0M0 0L5 5" stroke="#fff" opacity=".055" stroke-width=".8"/></pattern>
+ <pattern id="wave" width="96" height="48" patternUnits="userSpaceOnUse"><g fill="none" stroke="#7fffea" stroke-width="2"><path id="w" d="M0 48a48 48 0 0 1 96 0M8 48a40 40 0 0 1 80 0M16 48a32 32 0 0 1 64 0M24 48a24 24 0 0 1 48 0M32 48a16 16 0 0 1 32 0"/><use href="#w" x="-48" y="24"/><use href="#w" x="48" y="24"/></g></pattern>
+ <g id="rail" transform="skewX(-17)">
+  <path fill="#092839" d="M166 0h62v900h-62z"/><path fill="#17596a" d="M173 0h39v900h-39z"/>
+  <path d="M175 0v900M215 0v900" stroke="url(#gold)" stroke-width="4"/>
+  <path fill="url(#gold)" d="M209 110l6-42 6 42v490l-6 42-6-42zM177 348l16-33 16 33-16 33z"/>
+  <path fill="#1c9da5" d="M184 348l9-19 9 19-9 19z"/>
+ </g>
+ <g id="koi" stroke="#ffe59b" stroke-width="1.6" fill="url(#fish)">
+  <path d="M12 126Q6 203-67 206Q-25 191-32 157Q-33 139 12 126Q42 120 75 157Q37 150 12 126"/>
+  <path d="M-28 5Q-104 8-98 69Q-75 34-22 38M34 1Q104-5 93 56Q69 28 30 32"/>
+  <path d="M0-76C-62-75-59 18-25 64Q1 98 8 136L19 136Q18 89 38 36C61-17 40-75 0-76Z"/>
+  <path fill="#fff9d9" d="M-40-42Q-6-19 38-43Q56-10 32 6Q16-22-9-7Q-23 4-42-6ZM-25 62Q3 79 27 59L19 94Q4 88-8 91Z"/>
+  <path d="M-32 9Q-19 22-9 9Q3 22 13 9Q24 22 35 9M-30 25Q-19 38-9 25Q3 38 13 25Q24 38 32 25M-26 41Q-16 54-6 41Q6 54 16 41Q22 49 28 42" fill="none"/>
+  <path d="M1-4Q-12 30 10 75Q3 36 8 6Z" fill="#ffcf6b"/>
+  <circle cx="-30" cy="-52" r="4" fill="#442518"/><circle cx="29" cy="-52" r="4" fill="#442518"/>
+ </g>
+</defs>
+<path fill="#98b3ca" d="M0 0h1600v900H0z"/>
+<path fill="url(#cloth)" d="M205 0H1395L1670 900H-70Z"/>
+<ellipse cx="800" cy="412" rx="469" ry="324" fill="url(#sea)" opacity=".83" stroke="#c8a967" stroke-width="3"/>
+<ellipse cx="800" cy="412" rx="489" ry="341" fill="none" stroke="#deb769" opacity=".45" stroke-width="2"/>
+<path d="M240 0h1120l260 900H-20Z" fill="url(#weave)"/>
+<ellipse cx="800" cy="412" rx="463" ry="318" fill="url(#wave)" opacity=".065"/>
+<g fill="none" stroke="#94e8d7" stroke-width="2" opacity=".31"><path d="M408 111H1192L1316 704H284ZM356 160L246 651H184L301 160ZM1244 160L1354 651H1416L1299 160ZM411 66H1189V105H411ZM353 712H1247L1258 772H342Z"/></g>
+<g opacity=".86"><use href="#koi" transform="translate(334 166) rotate(-132) scale(.81)"/><use href="#koi" transform="translate(1322 681) rotate(32) scale(1.12)"/></g>
+<use href="#rail"/><use href="#rail" transform="translate(1600) scale(-1 1)"/>
+</svg>
