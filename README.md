@@ -1,14 +1,14 @@
-# Mojia · 大众麻将
+# 雀迹麻将 · Mahjong Replay
 
 一款可以离线玩的四人麻将。选好难度，和三家电脑打完一局，再把牌谱倒回犹豫的那一手，看看换一张牌能多听几张、会不会退向听。
 
-**[下载离线版](https://github.com/qilens/mojia/releases/latest/download/mojia-offline.zip)**　·　[查看版本说明](https://github.com/qilens/mojia/releases/latest)
+**[下载离线版](https://github.com/qilens/mahjong-replay/releases/latest/download/mahjong-replay-offline.zip)**　·　[查看版本说明](https://github.com/qilens/mahjong-replay/releases/latest)
 
 ![对局中的手牌、四家牌河与剩余牌墙](docs/table.jpg)
 
 ## 开始打牌
 
-1. 下载 `mojia-offline.zip`，把压缩包完整解压到一个固定文件夹。
+1. 下载 `mahjong-replay-offline.zip`，把压缩包完整解压到一个固定文件夹。
 2. 用 Chrome 或 Edge 打开文件夹里的 `index.html`。保留旁边的 `src` 文件夹和 `styles.css`，无需安装依赖或启动服务器。
 3. 选入门、标准或困难，点「开始对局」。建议横屏游玩。
 
